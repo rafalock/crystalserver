@@ -69,8 +69,10 @@ jobs:
           vcpkgGitURL: "https://github.com/microsoft/vcpkg.git"
           vcpkgGitCommitId: ${{ env.VCPKG_GIT_COMMIT_ID }}
 
-      - name: Get latest CMake and ninja
+      - name: Get CMake 3.31 and ninja
         uses: lukka/get-cmake@main
+        with:
+          cmakeVersion: "~3.31.0"
 
       - name: Run CMake
         uses: lukka/run-cmake@main
