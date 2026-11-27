@@ -22,8 +22,25 @@
 #include "utils/pugicast.hpp"
 #include "utils/tools.hpp"
 #include <creatures/creatures_definitions.hpp>
+#include "creatures/players/vocations/vocation.hpp"
 
 std::vector<std::shared_ptr<Familiar>> familiars[VOCATION_LAST + 1];
+
+// Terra-media/WOT: vocacoes com id acima de VOCATION_LAST (promocoes extras) usam os familiares da vocacao base.
+// Sem isso, familiars[vocation] le fora do array e derruba o servidor ao abrir a janela de outfit.
+static uint16_t familiarVocationIndex(uint16_t vocation) {
+	if (vocation <= VOCATION_LAST) {
+		return vocation;
+	}
+	const auto &voc = g_vocations().getVocation(vocation);
+	if (voc) {
+		const uint16_t base = voc->getBaseId();
+		if (base <= VOCATION_LAST) {
+			return base;
+		}
+	}
+	return VOCATION_NONE;
+}
 
 Familiars &Familiars::getInstance() {
 	return inject<Familiars>();
@@ -37,7 +54,7 @@ bool Familiars::reload() {
 }
 
 std::vector<std::shared_ptr<Familiar>> &Familiars::getFamiliars(uint16_t vocation) {
-	return familiars[vocation];
+	return familiars[familiarVocationIndex(vocation)];
 }
 
 bool Familiars::loadFromXml() {
@@ -88,6 +105,7 @@ bool Familiars::loadFromXml() {
 }
 
 std::shared_ptr<Familiar> Familiars::getFamiliarByLookType(uint16_t vocation, uint16_t lookType) const {
+	vocation = familiarVocationIndex(vocation);
 	if (auto it = std::ranges::find_if(familiars[vocation], [lookType](const auto &familiar_it) {
 			return familiar_it->lookType == lookType;
 		});
