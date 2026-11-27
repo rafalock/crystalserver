@@ -1,0 +1,62 @@
+name: Terra-media HD (Windows OpenGL)
+
+on:
+  push:
+    branches: [ otclient-terramedia-hd ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 300
+    env:
+      VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}\\vcpkg-cache,readwrite"
+    steps:
+      - name: Setup MSBuild.exe
+        uses: microsoft/setup-msbuild@v3
+        with:
+          vs-prerelease: true
+          vs-version: "[18.0,19.0)"
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Get vcpkg baseline
+        shell: pwsh
+        run: |
+          $json = Get-Content vcpkg.json -Raw | ConvertFrom-Json
+          "VCPKG_GIT_COMMIT_ID=$($json.'builtin-baseline')" | Out-File -FilePath $env:GITHUB_ENV -Append
+          New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\vcpkg-cache" | Out-Null
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}\vcpkg-cache
+          key: vcpkg-terramedia-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-terramedia-
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: ${{ format('{0}/vcpkg', github.workspace) }}
+          vcpkgGitURL: "https://github.com/microsoft/vcpkg.git"
+          vcpkgGitCommitId: ${{ env.VCPKG_GIT_COMMIT_ID }}
+
+      - name: Build (OpenGL x64)
+        shell: pwsh
+        run: |
+          $vcpkgRoot = Join-Path (Get-Location) "vcpkg"
+          $outDir = Join-Path (Get-Location) "artifacts/OpenGL"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          msbuild.exe vc18/otclient.sln /m /p:Configuration=OpenGL /p:Platform=x64 /p:VcpkgEnableManifest=true /p:VcpkgRoot="$vcpkgRoot" /p:OutDir="$outDir\\" /p:GITHUB_WORKSPACE="${{ github.workspace }}"
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: terramedia-hd-opengl
+          path: |
+            artifacts/OpenGL/*.exe
+            artifacts/OpenGL/*.dll
