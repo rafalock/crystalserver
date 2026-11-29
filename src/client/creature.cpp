@@ -416,6 +416,13 @@ void Creature::internalDraw(Point dest, const Color& color)
                 mountType->draw(dest, 0, m_numPatternX, 0, 0, getCurrentAnimationPhase(true), color);
 
                 dest += getDisplacement() * g_drawPool.getScaleFactor();
+
+                // Terra-media: outfits de raca (Elf, Orc, Dwarf) usam desenho de monstro, sem a pose
+                // "montado" (pattern_depth 1). Sobe o char para ficar em cima da sela da montaria.
+                if (const auto& riderType = getThingType(); riderType && riderType->getNumPatternZ() < 2) {
+                    const int k = std::max<int>(1, g_gameConfig.getSpriteSize() / 32);
+                    dest -= Point(12 * k, 18 * k) * g_drawPool.getScaleFactor();
+                }
             }
 
             const auto& datType = getThingType();
