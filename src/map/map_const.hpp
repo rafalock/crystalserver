@@ -17,10 +17,19 @@
 
 #pragma once
 
-static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_X = 8;
-static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_Y = 6;
-static constexpr int32_t MAP_MAX_VIEW_PORT_X = MAP_MAX_CLIENT_VIEW_PORT_X + 3; // min value: maxClientViewportX + 1
-static constexpr int32_t MAP_MAX_VIEW_PORT_Y = MAP_MAX_CLIENT_VIEW_PORT_Y + 5; // min value: maxClientViewportY + 1
+// Terra-media: visao maior na tela (21x15 sqm), como no WOT.
+// O cliente precisa de "viewport: 10 7" no data/setup.otml.
+static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_X = 10;
+static constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_Y = 7;
+// Alcances de jogo do Tibia padrao (8x6): arremesso de item e fala.
+// Mantidos separados para a visao maior nao mudar a jogabilidade.
+static constexpr int32_t MAP_TIBIA_VIEW_PORT_X = 8;
+static constexpr int32_t MAP_TIBIA_VIEW_PORT_Y = 6;
+// Valores originais mantidos (11 e 11) para nao mudar alvo de monstros e alcance de magias.
+static constexpr int32_t MAP_MAX_VIEW_PORT_X = 11; // min value: maxClientViewportX + 1
+static constexpr int32_t MAP_MAX_VIEW_PORT_Y = 11; // min value: maxClientViewportY + 1
+static_assert(MAP_MAX_VIEW_PORT_X >= MAP_MAX_CLIENT_VIEW_PORT_X + 1);
+static_assert(MAP_MAX_VIEW_PORT_Y >= MAP_MAX_CLIENT_VIEW_PORT_Y + 1);
 
 static constexpr int8_t MAP_MAX_LAYERS = 16;
 static constexpr int8_t MAP_INIT_SURFACE_LAYER = 7; // (MAP_MAX_LAYERS / 2) -1

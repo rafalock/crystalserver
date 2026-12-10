@@ -10366,9 +10366,9 @@ bool Player::saySpell(SpeakClasses type, const std::string &text, bool isGhostMo
 		// used (hopefully the compiler will optimize away the construction of
 		// the temporary when it's not used).
 		if (type != TALKTYPE_YELL && type != TALKTYPE_MONSTER_YELL) {
-			spectators.find<Creature>(*pos, false, MAP_MAX_CLIENT_VIEW_PORT_X, MAP_MAX_CLIENT_VIEW_PORT_X, MAP_MAX_CLIENT_VIEW_PORT_Y, MAP_MAX_CLIENT_VIEW_PORT_Y);
+			spectators.find<Creature>(*pos, false, MAP_TIBIA_VIEW_PORT_X, MAP_TIBIA_VIEW_PORT_X, MAP_TIBIA_VIEW_PORT_Y, MAP_TIBIA_VIEW_PORT_Y);
 		} else {
-			spectators.find<Creature>(*pos, true, (MAP_MAX_CLIENT_VIEW_PORT_X + 1) * 2, (MAP_MAX_CLIENT_VIEW_PORT_X + 1) * 2, (MAP_MAX_CLIENT_VIEW_PORT_Y + 1) * 2, (MAP_MAX_CLIENT_VIEW_PORT_Y + 1) * 2);
+			spectators.find<Creature>(*pos, true, (MAP_TIBIA_VIEW_PORT_X + 1) * 2, (MAP_TIBIA_VIEW_PORT_X + 1) * 2, (MAP_TIBIA_VIEW_PORT_Y + 1) * 2, (MAP_TIBIA_VIEW_PORT_Y + 1) * 2);
 		}
 	} else {
 		spectators = (*spectatorsPtr);
